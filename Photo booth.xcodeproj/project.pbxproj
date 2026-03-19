@@ -282,6 +282,8 @@
 				DEVELOPMENT_TEAM = X9Q6FCF3HK;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Photo Booth – Polaroid Style";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses your camera to take photo booth pictures.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "This app needs access to save your photo booth pictures and collages to your photo library.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library to select and manage your photos.";
@@ -318,6 +320,8 @@
 				DEVELOPMENT_TEAM = X9Q6FCF3HK;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Photo Booth – Polaroid Style";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses your camera to take photo booth pictures.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "This app needs access to save your photo booth pictures and collages to your photo library.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library to select and manage your photos.";
