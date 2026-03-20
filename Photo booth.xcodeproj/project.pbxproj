@@ -28,7 +28,7 @@
 
 /* Begin PBXFileReference section */
 		3B878BA99A8D415FA21DACE1 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		52A801E62F6A200A00EBC9D0 /* Photo booth.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Photo booth.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		52A801E62F6A200A00EBC9D0 /* Polaroid Camera Booth – Retro Film.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Polaroid Camera Booth – Retro Film.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -62,7 +62,7 @@
 			isa = PBXGroup;
 			children = (
 				3B878BA99A8D415FA21DACE1 /* README.md */,
-				52A801E62F6A200A00EBC9D0 /* Photo booth.app */,
+				52A801E62F6A200A00EBC9D0 /* Polaroid Camera Booth – Retro Film.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -90,7 +90,7 @@
 			packageProductDependencies = (
 			);
 			productName = "Photo booth";
-			productReference = 52A801E62F6A200A00EBC9D0 /* Photo booth.app */;
+			productReference = 52A801E62F6A200A00EBC9D0 /* Polaroid Camera Booth – Retro Film.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -207,7 +207,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				ONLY_ACTIVE_ARCH = YES;
+				ONLY_ACTIVE_ARCH = NO;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -278,11 +278,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = X9Q6FCF3HK;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Photo Booth – Polaroid Style";
+				INFOPLIST_KEY_CFBundleDisplayName = "Polaroid Camera Booth – Retro Film";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses your camera to take photo booth pictures.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "This app needs access to save your photo booth pictures and collages to your photo library.";
@@ -299,7 +299,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "kekeli.Photo-booth";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "Polaroid Camera Booth – Retro Film";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -316,11 +316,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = X9Q6FCF3HK;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Photo Booth – Polaroid Style";
+				INFOPLIST_KEY_CFBundleDisplayName = "Polaroid Camera Booth – Retro Film";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses your camera to take photo booth pictures.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "This app needs access to save your photo booth pictures and collages to your photo library.";
@@ -337,7 +337,7 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "kekeli.Photo-booth";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "Polaroid Camera Booth – Retro Film";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
