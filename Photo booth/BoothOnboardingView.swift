@@ -1031,11 +1031,13 @@ struct ViewfinderPreview: View {
                 .frame(width: 200, height: 200)
 
             // Corner marks
-            ForEach([(0,0,false,false),(1,0,true,false),(0,1,false,true),(1,1,true,true)], id: \.0) { t in
-                ViewfinderCornerMark(flipH: t.2, flipV: t.3)
+            ForEach(0..<4, id: \.self) { i in
+                let flipH = i % 2 == 1
+                let flipV = i >= 2
+                ViewfinderCornerMark(flipH: flipH, flipV: flipV)
                     .offset(
-                        x: t.2 ? 72 : -72,
-                        y: t.3 ? 72 : -72
+                        x: flipH ? 72 : -72,
+                        y: flipV ? 72 : -72
                     )
             }
 

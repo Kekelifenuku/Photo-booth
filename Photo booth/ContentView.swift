@@ -6,7 +6,10 @@
 
 import SwiftUI
 import AVFoundation
+import CoreMedia
 import Photos
+import ImageIO
+import UniformTypeIdentifiers
 import CoreImage
 import CoreImage.CIFilterBuiltins
 import Combine
@@ -89,7 +92,7 @@ enum PhotoFilter: String, CaseIterable, Identifiable {
         }
     }
 
-    func apply(to image: CIImage, context: CIContext) -> UIImage? {
+    func ciOutput(for image: CIImage) -> CIImage {
         var output: CIImage = image
         switch self {
         case .natural:
@@ -119,8 +122,47 @@ enum PhotoFilter: String, CaseIterable, Identifiable {
             f.targetNeutral = CIVector(x: 6500, y: 0)
             output = f.outputImage ?? output
         }
+        return output
+    }
+
+    func apply(to image: CIImage, context: CIContext) -> UIImage? {
+        let output = ciOutput(for: image)
         guard let cgImg = context.createCGImage(output, from: output.extent) else { return nil }
         return UIImage(cgImage: cgImg)
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────
+// MARK: - Booth Settings
+// ─────────────────────────────────────────────────────────────────
+enum BoothDefaults {
+    static let countdown = "booth_countdown"
+    static let shotGap   = "booth_shot_gap"
+    static let flashMode = "booth_flash_mode"
+
+    static let defaultCountdown = 3
+    static let defaultShotGap   = 0.6
+}
+
+enum BoothFlashMode: String, CaseIterable, Identifiable {
+    case off  = "Off"
+    case auto = "Auto"
+    case on   = "On"
+
+    var id: String { rawValue }
+    var avFlashMode: AVCaptureDevice.FlashMode {
+        switch self {
+        case .off:  return .off
+        case .auto: return .auto
+        case .on:   return .on
+        }
+    }
+    var icon: String {
+        switch self {
+        case .off:  return "bolt.slash.fill"
+        case .auto: return "bolt.badge.a.fill"
+        case .on:   return "bolt.fill"
+        }
     }
 }
 
@@ -142,17 +184,104 @@ enum StripLayout: String, CaseIterable, Identifiable {
 }
 
 // ─────────────────────────────────────────────────────────────────
+// MARK: - Strip Theme
+// ─────────────────────────────────────────────────────────────────
+enum StripTheme: String, CaseIterable, Identifiable {
+    case classic  = "Classic"
+    case noir     = "Noir"
+    case gold     = "Gold"
+    case mint     = "Mint"
+    case rose     = "Rose"
+    case birthday = "Birthday"
+    case holiday  = "Holiday"
+    case wedding  = "Wedding"
+
+    var id: String { rawValue }
+
+    var background: Color {
+        switch self {
+        case .classic:  return Color(hex: "FAF6EF")
+        case .noir:     return Color(hex: "ECECEC")
+        case .gold:     return Color(hex: "FBF4DF")
+        case .mint:     return Color(hex: "EAF6F0")
+        case .rose:     return Color(hex: "FBEEF0")
+        case .birthday: return Color(hex: "FFF4E6")
+        case .holiday:  return Color(hex: "F1F6F0")
+        case .wedding:  return Color(hex: "FBFAF7")
+        }
+    }
+    var accent: Color {
+        switch self {
+        case .classic:  return Color(hex: "C0392B")
+        case .noir:     return Color(hex: "1F1F1F")
+        case .gold:     return Color(hex: "C9A84C")
+        case .mint:     return Color(hex: "3FA688")
+        case .rose:     return Color(hex: "C9788C")
+        case .birthday: return Color(hex: "E8654E")
+        case .holiday:  return Color(hex: "2E7D4F")
+        case .wedding:  return Color(hex: "B9A06A")
+        }
+    }
+    var accentDeep: Color {
+        switch self {
+        case .classic:  return Color(hex: "96281B")
+        case .noir:     return Color(hex: "000000")
+        case .gold:     return Color(hex: "9C7F2E")
+        case .mint:     return Color(hex: "2E7D63")
+        case .rose:     return Color(hex: "A85770")
+        case .birthday: return Color(hex: "C24A36")
+        case .holiday:  return Color(hex: "1F5C39")
+        case .wedding:  return Color(hex: "938049")
+        }
+    }
+    var barText: Color { .white }
+    var title: String {
+        switch self {
+        case .birthday: return "HAPPY BIRTHDAY"
+        case .holiday:  return "HAPPY HOLIDAYS"
+        case .wedding:  return "JUST MARRIED"
+        default:        return "PHOTO BOOTH"
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────
+// MARK: - Sticker
+// ─────────────────────────────────────────────────────────────────
+struct Sticker: Identifiable, Codable, Equatable {
+    var id = UUID()
+    var symbol: String
+    var x: Double = 0.5        // 0...1 of strip width
+    var y: Double = 0.5        // 0...1 of strip height
+    var scale: Double = 0.18   // fraction of strip width
+    var rotation: Double = 0   // radians
+}
+
+// ─────────────────────────────────────────────────────────────────
 // MARK: - Photo Strip Model
 // ─────────────────────────────────────────────────────────────────
-struct PhotoStrip: Identifiable, Codable {
+struct PhotoStrip: Identifiable, Codable, Equatable {
     var id = UUID()
     var date: Date = Date()
     var imageFilenames: [String] = []
     var filterName: String = PhotoFilter.natural.rawValue
     var layoutName: String = StripLayout.classic4.rawValue
+    var themeName: String?
+    var caption: String?
+    var stickers: [Sticker]?
+    var favorite: Bool?
 
     var filter: PhotoFilter { PhotoFilter(rawValue: filterName) ?? .natural }
     var layout: StripLayout { StripLayout(rawValue: layoutName) ?? .classic4 }
+    var theme: StripTheme { StripTheme(rawValue: themeName ?? "") ?? .classic }
+    var stickerList: [Sticker] {
+        get { stickers ?? [] }
+        set { stickers = newValue.isEmpty ? nil : newValue }
+    }
+    var isFavorite: Bool {
+        get { favorite ?? false }
+        set { favorite = newValue ? true : nil }
+    }
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -167,6 +296,9 @@ final class ImageStore {
         dir = docs.appendingPathComponent("BoothStrips", isDirectory: true)
         try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
     }
+
+    var directory: URL { dir }
+
     func save(_ image: UIImage) -> String? {
         let name = UUID().uuidString + ".jpg"
         guard let data = image.jpegData(compressionQuality: 0.92),
@@ -183,18 +315,108 @@ final class ImageStore {
 }
 
 // ─────────────────────────────────────────────────────────────────
+// MARK: - iCloud Sync
+// ─────────────────────────────────────────────────────────────────
+/// Additive iCloud sync — the local store stays the source of truth; iCloud
+/// only contributes strips this device doesn't have yet, so a sync failure can
+/// never remove local data. A no-op unless the iCloud capability
+/// (Key-Value Storage + iCloud Documents) is enabled for the target.
+final class CloudSync {
+    static let shared = CloudSync()
+
+    private let kvStore = NSUbiquitousKeyValueStore.default
+    private let stripsKey = "booth_strips_cloud_v1"
+    private let fm = FileManager.default
+
+    var isAvailable: Bool { fm.ubiquityIdentityToken != nil }
+
+    private func cloudImageDir() -> URL? {
+        guard let base = fm.url(forUbiquityContainerIdentifier: nil) else { return nil }
+        let dir = base.appendingPathComponent("Documents/BoothStrips", isDirectory: true)
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    /// Mirror the strip index + image files up to iCloud (best effort).
+    func push(strips: [PhotoStrip], localImageDir: URL) {
+        guard isAvailable else { return }
+        DispatchQueue.global(qos: .utility).async {
+            if let data = try? JSONEncoder().encode(strips) {
+                self.kvStore.set(data, forKey: self.stripsKey)
+                self.kvStore.synchronize()
+            }
+            guard let cloudDir = self.cloudImageDir() else { return }
+            for strip in strips {
+                for name in strip.imageFilenames {
+                    let dst = cloudDir.appendingPathComponent(name)
+                    guard !self.fm.fileExists(atPath: dst.path) else { continue }
+                    let src = localImageDir.appendingPathComponent(name)
+                    if self.fm.fileExists(atPath: src.path) {
+                        try? self.fm.copyItem(at: src, to: dst)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Fetch the iCloud strip index, pulling missing image files down to the
+    /// local store. Delivers the cloud strips on the main queue.
+    func pull(localImageDir: URL, completion: @escaping ([PhotoStrip]) -> Void) {
+        guard isAvailable else { completion([]); return }
+        DispatchQueue.global(qos: .utility).async {
+            guard let data = self.kvStore.data(forKey: self.stripsKey),
+                  let cloudStrips = try? JSONDecoder().decode([PhotoStrip].self, from: data) else {
+                DispatchQueue.main.async { completion([]) }
+                return
+            }
+            if let cloudDir = self.cloudImageDir() {
+                for strip in cloudStrips {
+                    for name in strip.imageFilenames {
+                        let dst = localImageDir.appendingPathComponent(name)
+                        guard !self.fm.fileExists(atPath: dst.path) else { continue }
+                        let src = cloudDir.appendingPathComponent(name)
+                        if !self.fm.fileExists(atPath: src.path) {
+                            try? self.fm.startDownloadingUbiquitousItem(at: src)
+                        }
+                        if self.fm.fileExists(atPath: src.path) {
+                            try? self.fm.copyItem(at: src, to: dst)
+                        }
+                    }
+                }
+            }
+            DispatchQueue.main.async { completion(cloudStrips) }
+        }
+    }
+
+    func observeChanges(_ handler: @escaping () -> Void) {
+        NotificationCenter.default.addObserver(
+            forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+            object: kvStore, queue: .main
+        ) { _ in handler() }
+        kvStore.synchronize()
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────
 // MARK: - Camera Manager (AVFoundation)
 // ─────────────────────────────────────────────────────────────────
-final class CameraManager: NSObject, ObservableObject, AVCapturePhotoCaptureDelegate {
+final class CameraManager: NSObject, ObservableObject, AVCapturePhotoCaptureDelegate, AVCaptureVideoDataOutputSampleBufferDelegate {
     @Published var isReady = false
     @Published var isFrontCamera = true
     @Published var permissionDenied = false
 
-    let session = AVCaptureSession()          // public — PreviewView reads it directly
-    private let output   = AVCapturePhotoOutput()
+    let session = AVCaptureSession()
+    private let output      = AVCapturePhotoOutput()
+    private let videoOutput = AVCaptureVideoDataOutput()
+    private let videoQueue  = DispatchQueue(label: "booth.camera.video", qos: .userInitiated)
     private let ciContext = CIContext()
     private var currentFilter: PhotoFilter = .natural
     private var captureCompletion: ((UIImage?) -> Void)?
+    private var currentInput: AVCaptureDeviceInput?
+
+    // Live filtered preview
+    var previewFilter: PhotoFilter = .natural
+    weak var previewView: UIView?
 
     override init() {
         super.init()
@@ -221,12 +443,28 @@ final class CameraManager: NSObject, ObservableObject, AVCapturePhotoCaptureDele
         session.sessionPreset = .photo
         addInput(front: isFrontCamera)
         if session.canAddOutput(output) { session.addOutput(output) }
+        videoOutput.setSampleBufferDelegate(self, queue: videoQueue)
+        videoOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
+        videoOutput.alwaysDiscardsLateVideoFrames = true
+        if session.canAddOutput(videoOutput) { session.addOutput(videoOutput) }
         session.commitConfiguration()
+        configureVideoConnection()
         DispatchQueue.global(qos: .userInitiated).async {
             self.session.startRunning()
             DispatchQueue.main.async {
                 self.isReady = true
             }
+        }
+    }
+
+    private func configureVideoConnection() {
+        guard let conn = videoOutput.connection(with: .video) else { return }
+        if conn.isVideoRotationAngleSupported(90) {
+            conn.videoRotationAngle = 90
+        }
+        if conn.isVideoMirroringSupported {
+            conn.automaticallyAdjustsVideoMirroring = false
+            conn.isVideoMirrored = isFrontCamera
         }
     }
 
@@ -237,6 +475,7 @@ final class CameraManager: NSObject, ObservableObject, AVCapturePhotoCaptureDele
               let input = try? AVCaptureDeviceInput(device: device),
               session.canAddInput(input) else { return }
         session.addInput(input)
+        currentInput = input
     }
 
     func flipCamera() {
@@ -246,34 +485,79 @@ final class CameraManager: NSObject, ObservableObject, AVCapturePhotoCaptureDele
             self.session.beginConfiguration()
             self.addInput(front: self.isFrontCamera)
             self.session.commitConfiguration()
+            self.configureVideoConnection()
         }
         Haptics.shared.impact(.light)
     }
 
-    func capture(filter: PhotoFilter, completion: @escaping (UIImage?) -> Void) {
+    func focus(at viewPoint: CGPoint) {
+        guard let device = currentInput?.device else { return }
+        // Map a normalized preview point into the device's POI space (portrait).
+        let poi = CGPoint(x: viewPoint.y, y: 1.0 - viewPoint.x)
+        do {
+            try device.lockForConfiguration()
+            if device.isFocusPointOfInterestSupported {
+                device.focusPointOfInterest = poi
+                device.focusMode = .autoFocus
+            }
+            if device.isExposurePointOfInterestSupported {
+                device.exposurePointOfInterest = poi
+                device.exposureMode = .autoExpose
+            }
+            device.unlockForConfiguration()
+        } catch { }
+        Haptics.shared.selection()
+    }
+
+    func capture(filter: PhotoFilter,
+                 flash: AVCaptureDevice.FlashMode = .off,
+                 completion: @escaping (UIImage?) -> Void) {
         currentFilter = filter
         captureCompletion = completion
         let settings = AVCapturePhotoSettings()
-        settings.flashMode = .off
+        settings.flashMode = output.supportedFlashModes.contains(flash) ? flash : .off
         output.capturePhoto(with: settings, delegate: self)
     }
 
     func photoOutput(_ output: AVCapturePhotoOutput,
                      didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
-        guard error == nil,
-              let data = photo.fileDataRepresentation(),
-              let raw  = UIImage(data: data) else {
-            captureCompletion?(nil); return
+        let result: UIImage?
+        if error == nil,
+           let data = photo.fileDataRepresentation(),
+           let raw = UIImage(data: data) {
+            // Mirror front camera
+            var img = raw
+            if isFrontCamera, let cgImg = raw.cgImage {
+                img = UIImage(cgImage: cgImg, scale: raw.scale, orientation: .leftMirrored)
+            }
+            // Apply filter
+            if let ciImg = CIImage(image: img) {
+                result = currentFilter.apply(to: ciImg, context: ciContext) ?? img
+            } else {
+                result = img
+            }
+        } else {
+            result = nil
         }
-        // Mirror front camera
-        var img = raw
-        if isFrontCamera, let cgImg = raw.cgImage {
-            img = UIImage(cgImage: cgImg, scale: raw.scale, orientation: .leftMirrored)
+        // Deliver on the main queue regardless of success or failure.
+        DispatchQueue.main.async { self.captureCompletion?(result) }
+    }
+
+    // MARK: Live preview frames
+    func captureOutput(_ output: AVCaptureOutput,
+                       didOutput sampleBuffer: CMSampleBuffer,
+                       from connection: AVCaptureConnection) {
+        guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        let base = CIImage(cvPixelBuffer: pixelBuffer)
+        let filtered = previewFilter.ciOutput(for: base)
+        guard let cgImage = ciContext.createCGImage(filtered, from: filtered.extent) else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let view = self?.previewView else { return }
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            view.layer.contents = cgImage
+            CATransaction.commit()
         }
-        // Apply filter
-        guard let ciImg = CIImage(image: img) else { captureCompletion?(img); return }
-        let filtered = currentFilter.apply(to: ciImg, context: ciContext) ?? img
-        DispatchQueue.main.async { self.captureCompletion?(filtered) }
     }
 }
 
@@ -285,28 +569,17 @@ final class CameraManager: NSObject, ObservableObject, AVCapturePhotoCaptureDele
 struct CameraPreview: UIViewRepresentable {
     let manager: CameraManager
 
-    func makeUIView(context: Context) -> PreviewView {
-        let view = PreviewView()
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
         view.backgroundColor = .black
-        view.videoPreviewLayer.videoGravity = .resizeAspectFill
-        view.videoPreviewLayer.session = manager.session
+        view.layer.contentsGravity = .resizeAspectFill
+        view.layer.masksToBounds = true
+        manager.previewView = view
         return view
     }
 
-    func updateUIView(_ uiView: PreviewView, context: Context) {
-        // Frame is handled by PreviewView.layoutSubviews — nothing needed here.
-    }
-
-    // MARK: - PreviewView
-    final class PreviewView: UIView {
-        override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
-        var videoPreviewLayer: AVCaptureVideoPreviewLayer {
-            layer as! AVCaptureVideoPreviewLayer
-        }
-        override func layoutSubviews() {
-            super.layoutSubviews()
-            videoPreviewLayer.frame = bounds
-        }
+    func updateUIView(_ uiView: UIView, context: Context) {
+        manager.previewView = uiView
     }
 }
 
@@ -316,7 +589,9 @@ struct CameraPreview: UIViewRepresentable {
 @MainActor
 final class BoothViewModel: ObservableObject {
     @Published var strips:          [PhotoStrip]  = []
-    @Published var selectedFilter:  PhotoFilter   = .natural
+    @Published var selectedFilter:  PhotoFilter   = .natural {
+        didSet { camera.previewFilter = selectedFilter }
+    }
     @Published var selectedLayout:  StripLayout   = .classic4
     @Published var isCapturing:     Bool          = false
     @Published var countdown:       Int?          = nil
@@ -325,6 +600,7 @@ final class BoothViewModel: ObservableObject {
     @Published var showStrip:       Bool          = false
     @Published var currentStrip:    PhotoStrip?   = nil
     @Published var showGallery:     Bool          = false
+    @Published var showSettings:    Bool          = false
     @Published var selectedStrip:   PhotoStrip?   = nil
     @Published var stripImages:     [UIImage]     = []
 
@@ -337,6 +613,22 @@ final class BoothViewModel: ObservableObject {
         cameraCancellable = camera.objectWillChange.sink { [weak self] in
             self?.objectWillChange.send()
         }
+        // iCloud sync — additive; a no-op unless the iCloud capability is enabled
+        CloudSync.shared.observeChanges { [weak self] in self?.mergeFromCloud() }
+        mergeFromCloud()
+    }
+
+    // ── Capture settings (persisted in UserDefaults) ──
+    private var countdownStart: Int {
+        let v = UserDefaults.standard.integer(forKey: BoothDefaults.countdown)
+        return v > 0 ? v : BoothDefaults.defaultCountdown
+    }
+    private var shotGap: Double {
+        let v = UserDefaults.standard.double(forKey: BoothDefaults.shotGap)
+        return v > 0 ? v : BoothDefaults.defaultShotGap
+    }
+    private var flashMode: BoothFlashMode {
+        BoothFlashMode(rawValue: UserDefaults.standard.string(forKey: BoothDefaults.flashMode) ?? "") ?? .off
     }
 
     // ── Start the photo sequence ──
@@ -353,7 +645,7 @@ final class BoothViewModel: ObservableObject {
         let current = capturedPhotos.count
         guard current < total else { finishSequence(); return }
 
-        tick(from: 3) { [weak self] in
+        tick(from: countdownStart) { [weak self] in
             guard let strongSelf = self else { return }
             strongSelf.countdown = nil
             // Flash — use strongSelf to satisfy capture semantics inside withAnimation
@@ -362,11 +654,20 @@ final class BoothViewModel: ObservableObject {
             Haptics.shared.notification(.success)
 
             // Capture
-            strongSelf.camera.capture(filter: strongSelf.selectedFilter) { [weak self] img in
-                guard let strongSelf = self, let img else { return }
+            strongSelf.camera.capture(filter: strongSelf.selectedFilter,
+                                      flash: strongSelf.flashMode.avFlashMode) { [weak self] img in
+                guard let strongSelf = self else { return }
+                guard let img else {
+                    // Capture failed — abort cleanly instead of hanging the booth.
+                    strongSelf.isCapturing = false
+                    strongSelf.countdown = nil
+                    strongSelf.capturedPhotos = []
+                    Haptics.shared.notification(.error)
+                    return
+                }
                 strongSelf.capturedPhotos.append(img)
                 // Pause between shots
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + strongSelf.shotGap) {
                     strongSelf.shootNext()
                 }
             }
@@ -421,11 +722,71 @@ final class BoothViewModel: ObservableObject {
         }
     }
 
+    func savePhotosIndividually(_ images: [UIImage]) {
+        let doSave = {
+            PHPhotoLibrary.shared().performChanges({
+                for image in images {
+                    PHAssetChangeRequest.creationRequestForAsset(from: image)
+                }
+            }) { success, _ in
+                DispatchQueue.main.async {
+                    Haptics.shared.notification(success ? .success : .error)
+                }
+            }
+        }
+        let status = PHPhotoLibrary.authorizationStatus(for: .addOnly)
+        if status == .authorized || status == .limited {
+            doSave()
+        } else {
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { newStatus in
+                if newStatus == .authorized || newStatus == .limited { doSave() }
+            }
+        }
+    }
+
+    func saveGIF(images: [UIImage]) {
+        guard let url = GIFRenderer(images: images).render() else { return }
+        let doSave = {
+            PHPhotoLibrary.shared().performChanges({
+                let req = PHAssetCreationRequest.forAsset()
+                req.addResource(with: .photo, fileURL: url, options: nil)
+            }) { success, _ in
+                DispatchQueue.main.async {
+                    Haptics.shared.notification(success ? .success : .error)
+                    try? FileManager.default.removeItem(at: url)
+                }
+            }
+        }
+        let status = PHPhotoLibrary.authorizationStatus(for: .addOnly)
+        if status == .authorized || status == .limited {
+            doSave()
+        } else {
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { newStatus in
+                if newStatus == .authorized || newStatus == .limited { doSave() }
+            }
+        }
+    }
+
     func deleteStrip(_ strip: PhotoStrip) {
         strip.imageFilenames.forEach { ImageStore.shared.delete($0) }
         strips.removeAll { $0.id == strip.id }
         saveStrips()
         Haptics.shared.notification(.warning)
+    }
+
+    func updateStrip(_ strip: PhotoStrip) {
+        if let idx = strips.firstIndex(where: { $0.id == strip.id }) {
+            strips[idx] = strip
+            saveStrips()
+        }
+        if currentStrip?.id == strip.id { currentStrip = strip }
+    }
+
+    func toggleFavorite(_ strip: PhotoStrip) {
+        guard let idx = strips.firstIndex(where: { $0.id == strip.id }) else { return }
+        strips[idx].isFavorite.toggle()
+        saveStrips()
+        Haptics.shared.selection()
     }
 
     func imagesFor(_ strip: PhotoStrip) -> [UIImage] {
@@ -434,10 +795,23 @@ final class BoothViewModel: ObservableObject {
 
     private func saveStrips() {
         if let d = try? JSONEncoder().encode(strips) { UserDefaults.standard.set(d, forKey: "booth_strips_v1") }
+        CloudSync.shared.push(strips: strips, localImageDir: ImageStore.shared.directory)
     }
     private func loadStrips() {
         if let d = UserDefaults.standard.data(forKey: "booth_strips_v1"),
            let s = try? JSONDecoder().decode([PhotoStrip].self, from: d) { strips = s }
+    }
+
+    private func mergeFromCloud() {
+        CloudSync.shared.pull(localImageDir: ImageStore.shared.directory) { [weak self] cloudStrips in
+            guard let self else { return }
+            let localIDs = Set(self.strips.map(\.id))
+            let additions = cloudStrips.filter { !localIDs.contains($0.id) }
+            guard !additions.isEmpty else { return }
+            self.strips.append(contentsOf: additions)
+            self.strips.sort { $0.date > $1.date }
+            self.saveStrips()
+        }
     }
 }
 
@@ -460,7 +834,7 @@ struct StripRenderer {
         let renderer = UIGraphicsImageRenderer(size: size)
         return renderer.image { ctx in
             let c = ctx.cgContext
-            UIColor(red: 0.98, green: 0.965, blue: 0.937, alpha: 1).setFill()
+            UIColor(strip.theme.background).setFill()
             c.fill(CGRect(origin: .zero, size: size))
 
             for (i, img) in images.enumerated() {
@@ -476,11 +850,11 @@ struct StripRenderer {
 
             let footerY = pad + count * photoH + (count - 1) * gap + gap / 2
             let footerRect = CGRect(x: pad, y: footerY, width: stripW - pad * 2, height: footerH - 12)
-            UIColor(red: 0.75, green: 0.22, blue: 0.17, alpha: 1).setFill()
+            UIColor(strip.theme.accent).setFill()
             UIBezierPath(roundedRect: footerRect, cornerRadius: 6).fill()
 
             // Footer text
-            let title = "PHOTO BOOTH"
+            let title = strip.theme.title
             let titleAttr: [NSAttributedString.Key: Any] = [
                 .font: UIFont(name: "Georgia-Bold", size: 18) ?? UIFont.boldSystemFont(ofSize: 18),
                 .foregroundColor: UIColor.white,
@@ -492,7 +866,12 @@ struct StripRenderer {
                             y: footerY + (footerH - 12 - titleSize.height) / 2 - 6),
                 withAttributes: titleAttr
             )
-            let dateStr = strip.date.formatted(date: .abbreviated, time: .omitted)
+            let dateStr: String
+            if let cap = strip.caption, !cap.isEmpty {
+                dateStr = cap.uppercased()
+            } else {
+                dateStr = strip.date.formatted(date: .abbreviated, time: .omitted)
+            }
             let dateAttr: [NSAttributedString.Key: Any] = [
                 .font: UIFont.systemFont(ofSize: 11, weight: .medium),
                 .foregroundColor: UIColor.white.withAlphaComponent(0.7),
@@ -504,6 +883,62 @@ struct StripRenderer {
                             y: footerY + (footerH - 12 - titleSize.height) / 2 + titleSize.height),
                 withAttributes: dateAttr
             )
+
+            // Stickers
+            for sticker in strip.stickerList {
+                let fontSize = CGFloat(sticker.scale) * stripW
+                let attr: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: fontSize)]
+                let str = sticker.symbol as NSString
+                let textSize = str.size(withAttributes: attr)
+                c.saveGState()
+                c.translateBy(x: CGFloat(sticker.x) * stripW, y: CGFloat(sticker.y) * totalH)
+                c.rotate(by: CGFloat(sticker.rotation))
+                str.draw(at: CGPoint(x: -textSize.width / 2, y: -textSize.height / 2),
+                         withAttributes: attr)
+                c.restoreGState()
+            }
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────
+// MARK: - Animated GIF Renderer
+// ─────────────────────────────────────────────────────────────────
+struct GIFRenderer {
+    let images: [UIImage]
+    var frameDelay: Double = 0.5
+    var maxSize: CGFloat = 640
+
+    func render() -> URL? {
+        guard !images.isEmpty else { return nil }
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("PhotoBooth-\(UUID().uuidString).gif")
+        guard let dest = CGImageDestinationCreateWithURL(
+            url as CFURL, UTType.gif.identifier as CFString, images.count, nil
+        ) else { return nil }
+
+        let fileProps = [kCGImagePropertyGIFDictionary as String:
+                            [kCGImagePropertyGIFLoopCount as String: 0]] as CFDictionary
+        CGImageDestinationSetProperties(dest, fileProps)
+
+        let frameProps = [kCGImagePropertyGIFDictionary as String:
+                            [kCGImagePropertyGIFUnclampedDelayTime as String: frameDelay]] as CFDictionary
+        for image in images {
+            guard let cg = resized(image)?.cgImage else { continue }
+            CGImageDestinationAddImage(dest, cg, frameProps)
+        }
+        guard CGImageDestinationFinalize(dest) else { return nil }
+        return url
+    }
+
+    private func resized(_ image: UIImage) -> UIImage? {
+        let longest = max(image.size.width, image.size.height)
+        guard longest > maxSize else { return image }
+        let scale = maxSize / longest
+        let newSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let renderer = UIGraphicsImageRenderer(size: newSize)
+        return renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: newSize))
         }
     }
 }
@@ -554,6 +989,17 @@ struct RootView: View {
                 .padding(.vertical, 28)
                 .frame(maxWidth: .infinity)
                 .background(Color.boothPaper)
+                .overlay(alignment: .topTrailing) {
+                    Button {
+                        Haptics.shared.impact(.light)
+                        vm.showSettings = true
+                    } label: {
+                        Image(systemName: "gearshape.fill")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(.boothBrown.opacity(0.6))
+                            .padding(16)
+                    }
+                }
 
                 Divider().overlay(Color.boothBrown.opacity(0.15))
 
@@ -599,6 +1045,7 @@ struct RootView: View {
 struct BoothCameraView: View {
     @EnvironmentObject var vm: BoothViewModel
     @Environment(\.horizontalSizeClass) var hSC
+    @State private var focusPoint: CGPoint?
 
     var body: some View {
         ZStack {
@@ -633,6 +1080,9 @@ struct BoothCameraView: View {
         .sheet(isPresented: $vm.showGallery) {
             GalleryView()
         }
+        .sheet(isPresented: $vm.showSettings) {
+            BoothSettingsSheet()
+        }
         .navigationBarHidden(true)
     }
 
@@ -656,15 +1106,28 @@ struct BoothCameraView: View {
                 .tracking(4)
                 .foregroundColor(.boothGold)
             Spacer()
-            Button {
-                vm.camera.flipCamera()
-            } label: {
-                Image(systemName: "camera.rotate")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(.white)
-                    .frame(width: 44, height: 44)
-                    .background(Color.white.opacity(0.08))
-                    .clipShape(Circle())
+            HStack(spacing: 8) {
+                Button {
+                    Haptics.shared.impact(.light)
+                    vm.showSettings = true
+                } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(width: 44, height: 44)
+                        .background(Color.white.opacity(0.08))
+                        .clipShape(Circle())
+                }
+                Button {
+                    vm.camera.flipCamera()
+                } label: {
+                    Image(systemName: "camera.rotate")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(width: 44, height: 44)
+                        .background(Color.white.opacity(0.08))
+                        .clipShape(Circle())
+                }
             }
         }
         .padding(.horizontal, 20)
@@ -679,6 +1142,27 @@ struct BoothCameraView: View {
                 // Camera preview
                 CameraPreview(manager: vm.camera)
                     .ignoresSafeArea(edges: hSC == .regular ? .all : [])
+                    .contentShape(Rectangle())
+                    .gesture(
+                        SpatialTapGesture()
+                            .onEnded { value in
+                                guard !vm.isCapturing else { return }
+                                vm.camera.focus(at: CGPoint(
+                                    x: value.location.x / geo.size.width,
+                                    y: value.location.y / geo.size.height))
+                                focusPoint = value.location
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) {
+                                    if focusPoint == value.location { focusPoint = nil }
+                                }
+                            }
+                    )
+
+                // Focus reticle
+                if let fp = focusPoint {
+                    FocusReticle()
+                        .position(fp)
+                        .id("\(fp.x),\(fp.y)")
+                }
 
                 // No permission
                 if vm.camera.permissionDenied {
@@ -1079,40 +1563,70 @@ private func sectionHeader(_ text: String) -> some View {
 // ─────────────────────────────────────────────────────────────────
 struct StripPreviewSheet: View {
     @EnvironmentObject var vm: BoothViewModel
-    let strip: PhotoStrip
     let images: [UIImage]
     @Environment(\.dismiss) var dismiss
+    @State private var strip: PhotoStrip
     @State private var appeared = false
+    @State private var showStickers = false
+
+    init(strip: PhotoStrip, images: [UIImage]) {
+        self.images = images
+        _strip = State(initialValue: strip)
+    }
 
     var body: some View {
         NavigationStack {
             ZStack {
                 Color.boothCream.ignoresSafeArea()
                 ScrollView {
-                    VStack(spacing: 28) {
+                    VStack(spacing: 24) {
                         // The photo strip
                         PhotoStripView(images: images, strip: strip)
                             .scaleEffect(appeared ? 1 : 0.85)
                             .opacity(appeared ? 1 : 0)
                             .padding(.horizontal, 40)
 
+                        themePicker
+                        captionField
+
                         // Action buttons
-                        HStack(spacing: 14) {
+                        HStack(spacing: 12) {
                             // Retake
                             ActionButton(icon: "arrow.counterclockwise", label: "Retake", color: .boothBrown) {
                                 Haptics.shared.impact(.medium)
                                 dismiss()
                             }
-                            // Save
-                            ActionButton(icon: "square.and.arrow.down", label: "Save", color: .boothRed) {
-                                vm.saveStripToPhotos(images: images, strip: strip)
+                            // Save — strip image or the individual photos
+                            Menu {
+                                Button {
+                                    vm.saveStripToPhotos(images: images, strip: strip)
+                                } label: { Label("Save Strip", systemImage: "rectangle.portrait") }
+                                Button {
+                                    vm.savePhotosIndividually(images)
+                                } label: { Label("Save Photos", systemImage: "photo.on.rectangle") }
+                                Button {
+                                    vm.saveGIF(images: images)
+                                } label: { Label("Save GIF", systemImage: "play.rectangle") }
+                            } label: {
+                                ActionButtonLabel(icon: "square.and.arrow.down", label: "Save", color: .boothRed)
+                            }
+                            // Print
+                            ActionButton(icon: "printer", label: "Print", color: .boothBrown) {
+                                printStrip()
                             }
                             // Share
-                            ActionButton(icon: "square.and.arrow.up", label: "Share", color: .boothBrown) {
-                                shareStrip()
+                            Menu {
+                                Button {
+                                    shareStrip()
+                                } label: { Label("Share Strip", systemImage: "rectangle.portrait") }
+                                Button {
+                                    shareGIF()
+                                } label: { Label("Share GIF", systemImage: "play.rectangle") }
+                            } label: {
+                                ActionButtonLabel(icon: "square.and.arrow.up", label: "Share", color: .boothBrown)
                             }
                         }
-                        .padding(.horizontal, 40)
+                        .padding(.horizontal, 32)
                     }
                     .padding(.top, 32).padding(.bottom, 48)
                 }
@@ -1124,6 +1638,15 @@ struct StripPreviewSheet: View {
                     Button("Done") { dismiss() }
                         .foregroundColor(.boothRed).fontWeight(.semibold)
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        Haptics.shared.impact(.light)
+                        showStickers = true
+                    } label: {
+                        Label("Props", systemImage: "face.smiling")
+                    }
+                    .foregroundColor(.boothRed).fontWeight(.semibold)
+                }
             }
         }
         .onAppear {
@@ -1132,11 +1655,78 @@ struct StripPreviewSheet: View {
             }
             Haptics.shared.notification(.success)
         }
+        .onChange(of: strip) { _, newValue in
+            vm.updateStrip(newValue)
+        }
+        .sheet(isPresented: $showStickers) {
+            StickerEditorSheet(strip: $strip, images: images)
+        }
     }
 
-    func shareStrip() {
-        guard let img = StripRenderer(images: images, strip: strip).render() else { return }
-        let av = UIActivityViewController(activityItems: [img], applicationActivities: nil)
+    // MARK: Theme picker
+    private var themePicker: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("THEME")
+                .font(.system(size: 10, weight: .bold))
+                .tracking(3)
+                .foregroundColor(.boothBrown.opacity(0.5))
+                .padding(.horizontal, 40)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(StripTheme.allCases) { t in
+                        Button {
+                            Haptics.shared.selection()
+                            strip.themeName = t.rawValue
+                        } label: {
+                            VStack(spacing: 6) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .fill(t.background)
+                                        .frame(width: 46, height: 46)
+                                    RoundedRectangle(cornerRadius: 3)
+                                        .fill(t.accent)
+                                        .frame(width: 32, height: 13)
+                                }
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .stroke(strip.theme == t ? t.accent : Color.boothBrown.opacity(0.15),
+                                                lineWidth: strip.theme == t ? 2.5 : 1)
+                                )
+                                Text(t.rawValue)
+                                    .font(.system(size: 9, weight: .semibold))
+                                    .foregroundColor(strip.theme == t ? .boothInk : .boothBrown.opacity(0.5))
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 40)
+            }
+        }
+    }
+
+    // MARK: Caption field
+    private var captionField: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("CAPTION")
+                .font(.system(size: 10, weight: .bold))
+                .tracking(3)
+                .foregroundColor(.boothBrown.opacity(0.5))
+            TextField("Add a caption…", text: Binding(
+                get: { strip.caption ?? "" },
+                set: { strip.caption = $0.isEmpty ? nil : $0 }
+            ))
+            .font(.system(size: 15))
+            .foregroundColor(.boothInk)
+            .padding(12)
+            .background(Color.boothPaper)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.boothBrown.opacity(0.15), lineWidth: 1))
+        }
+        .padding(.horizontal, 40)
+    }
+
+    private func presentShare(items: [Any]) {
+        let av = UIActivityViewController(activityItems: items, applicationActivities: nil)
         if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
            let root  = scene.windows.first?.rootViewController {
             var presenter = root
@@ -1145,6 +1735,28 @@ struct StripPreviewSheet: View {
             presenter.present(av, animated: true)
         }
         Haptics.shared.impact(.medium)
+    }
+
+    func shareStrip() {
+        guard let img = StripRenderer(images: images, strip: strip).render() else { return }
+        presentShare(items: [img])
+    }
+
+    func shareGIF() {
+        guard let url = GIFRenderer(images: images).render() else { return }
+        presentShare(items: [url])
+    }
+
+    func printStrip() {
+        guard let img = StripRenderer(images: images, strip: strip).render() else { return }
+        let info = UIPrintInfo(dictionary: nil)
+        info.outputType = .photo
+        info.jobName = "Photo Booth Strip"
+        let controller = UIPrintInteractionController.shared
+        controller.printInfo = info
+        controller.printingItem = img
+        Haptics.shared.impact(.medium)
+        controller.present(animated: true, completionHandler: nil)
     }
 }
 
@@ -1158,7 +1770,7 @@ struct PhotoStripView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Top tape / label
-            StripHeader()
+            StripHeader(theme: strip.theme)
 
             // Photos
             VStack(spacing: 8) {
@@ -1185,38 +1797,51 @@ struct PhotoStripView: View {
             .padding(.vertical, 12)
 
             // Footer
-            StripFooter(date: strip.date)
+            StripFooter(theme: strip.theme, date: strip.date, caption: strip.caption)
         }
-        .background(Color.boothCream)
+        .background(strip.theme.background)
         .clipShape(RoundedRectangle(cornerRadius: 6))
         .shadow(color: .boothInk.opacity(0.25), radius: 24, x: 0, y: 12)
         .overlay(
             RoundedRectangle(cornerRadius: 6)
                 .stroke(Color.boothBrown.opacity(0.12), lineWidth: 1)
         )
+        .overlay(
+            GeometryReader { geo in
+                ForEach(strip.stickerList) { s in
+                    Text(s.symbol)
+                        .font(.system(size: CGFloat(s.scale) * geo.size.width))
+                        .rotationEffect(.radians(s.rotation))
+                        .position(x: CGFloat(s.x) * geo.size.width,
+                                  y: CGFloat(s.y) * geo.size.height)
+                }
+            }
+            .allowsHitTesting(false)
+        )
     }
 }
 
 struct StripHeader: View {
+    let theme: StripTheme
     var body: some View {
         ZStack {
-            Color.boothRed
+            theme.accent
             HStack {
                 // Film perforations
                 ForEach(0..<3, id: \.self) { _ in
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(Color.boothRedDeep)
+                        .fill(theme.accentDeep)
                         .frame(width: 14, height: 9)
                 }
                 Spacer()
-                Text("PHOTO BOOTH")
+                Text(theme.title)
                     .font(.custom("Georgia-Bold", size: 13))
                     .tracking(4)
-                    .foregroundColor(.white)
+                    .foregroundColor(theme.barText)
                 Spacer()
                 ForEach(0..<3, id: \.self) { _ in
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(Color.boothRedDeep)
+                        .fill(theme.accentDeep)
                         .frame(width: 14, height: 9)
                 }
             }
@@ -1227,25 +1852,34 @@ struct StripHeader: View {
 }
 
 struct StripFooter: View {
+    let theme: StripTheme
     let date: Date
+    var caption: String? = nil
+
+    private var footerText: String {
+        if let caption, !caption.isEmpty { return caption.uppercased() }
+        return date.formatted(date: .abbreviated, time: .omitted).uppercased()
+    }
+
     var body: some View {
         ZStack {
-            Color.boothRed
+            theme.accent
             HStack {
                 ForEach(0..<3, id: \.self) { _ in
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(Color.boothRedDeep)
+                        .fill(theme.accentDeep)
                         .frame(width: 14, height: 9)
                 }
                 Spacer()
-                Text(date.formatted(date: .abbreviated, time: .omitted).uppercased())
+                Text(footerText)
                     .font(.system(size: 9, weight: .bold))
                     .tracking(2.5)
-                    .foregroundColor(.white.opacity(0.8))
+                    .foregroundColor(theme.barText.opacity(0.8))
+                    .lineLimit(1)
                 Spacer()
                 ForEach(0..<3, id: \.self) { _ in
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(Color.boothRedDeep)
+                        .fill(theme.accentDeep)
                         .frame(width: 14, height: 9)
                 }
             }
@@ -1258,6 +1892,28 @@ struct StripFooter: View {
 // ─────────────────────────────────────────────────────────────────
 // MARK: - Action Button
 // ─────────────────────────────────────────────────────────────────
+struct ActionButtonLabel: View {
+    let icon: String
+    let label: String
+    let color: Color
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 20, weight: .semibold))
+            Text(label)
+                .font(.system(size: 11, weight: .bold))
+                .tracking(1)
+        }
+        .foregroundColor(color)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+        .background(color.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(color.opacity(0.2), lineWidth: 1))
+    }
+}
+
 struct ActionButton: View {
     let icon: String
     let label: String
@@ -1266,19 +1922,7 @@ struct ActionButton: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 6) {
-                Image(systemName: icon)
-                    .font(.system(size: 20, weight: .semibold))
-                Text(label)
-                    .font(.system(size: 11, weight: .bold))
-                    .tracking(1)
-            }
-            .foregroundColor(color)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
-            .background(color.opacity(0.08))
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(color.opacity(0.2), lineWidth: 1))
+            ActionButtonLabel(icon: icon, label: label, color: color)
         }
     }
 }
@@ -1292,6 +1936,11 @@ struct GalleryView: View {
     @Environment(\.horizontalSizeClass) var hSC
     @State private var deleteTarget: PhotoStrip? = nil
     @State private var selectedStrip: PhotoStrip? = nil
+    @State private var favoritesOnly = false
+
+    var displayedStrips: [PhotoStrip] {
+        favoritesOnly ? vm.strips.filter(\.isFavorite) : vm.strips
+    }
 
     var columns: [GridItem] {
         hSC == .regular
@@ -1303,18 +1952,24 @@ struct GalleryView: View {
         NavigationStack {
             ZStack {
                 Color.boothCream.ignoresSafeArea()
-                if vm.strips.isEmpty {
+                if displayedStrips.isEmpty {
                     galleryEmpty
                 } else {
                     ScrollView {
                         LazyVGrid(columns: columns, spacing: 16) {
-                            ForEach(vm.strips) { strip in
+                            ForEach(displayedStrips) { strip in
                                 GalleryCard(strip: strip)
                                     .onTapGesture {
                                         Haptics.shared.impact(.light)
                                         selectedStrip = strip
                                     }
                                     .contextMenu {
+                                        Button {
+                                            vm.toggleFavorite(strip)
+                                        } label: {
+                                            Label(strip.isFavorite ? "Unfavorite" : "Favorite",
+                                                  systemImage: strip.isFavorite ? "heart.slash" : "heart")
+                                        }
                                         Button {
                                             let imgs = vm.imagesFor(strip)
                                             vm.saveStripToPhotos(images: imgs, strip: strip)
@@ -1337,9 +1992,13 @@ struct GalleryView: View {
                         .foregroundColor(.boothRed).fontWeight(.semibold)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Text("\(vm.strips.count) strips")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.boothBrown.opacity(0.5))
+                    Button {
+                        Haptics.shared.selection()
+                        favoritesOnly.toggle()
+                    } label: {
+                        Image(systemName: favoritesOnly ? "heart.fill" : "heart")
+                            .foregroundColor(.boothRed)
+                    }
                 }
             }
             .alert("Delete Strip?", isPresented: Binding(
@@ -1361,13 +2020,15 @@ struct GalleryView: View {
 
     var galleryEmpty: some View {
         VStack(spacing: 16) {
-            Image(systemName: "film")
+            Image(systemName: favoritesOnly ? "heart" : "film")
                 .font(.system(size: 52, weight: .thin))
                 .foregroundColor(.boothBrown.opacity(0.3))
-            Text("No Strips Yet")
+            Text(favoritesOnly ? "No Favorites Yet" : "No Strips Yet")
                 .font(.custom("Georgia-Bold", size: 22))
                 .foregroundColor(.boothBrown.opacity(0.5))
-            Text("Take your first photo booth session\nto see strips here.")
+            Text(favoritesOnly
+                 ? "Mark strips as favorites\nto find them here."
+                 : "Take your first photo booth session\nto see strips here.")
                 .font(.system(size: 14))
                 .foregroundColor(.boothBrown.opacity(0.4))
                 .multilineTextAlignment(.center)
@@ -1386,7 +2047,7 @@ struct GalleryCard: View {
         VStack(spacing: 0) {
             // Strip header bar
             ZStack {
-                Color.boothRed
+                strip.theme.accent
                 Text("●  ●  ●")
                     .font(.system(size: 7, weight: .bold))
                     .foregroundColor(.white.opacity(0.4))
@@ -1411,17 +2072,28 @@ struct GalleryCard: View {
 
             // Footer bar
             ZStack {
-                Color.boothRed
+                strip.theme.accent
                 Text(strip.date.formatted(date: .numeric, time: .omitted))
                     .font(.system(size: 7, weight: .bold))
                     .tracking(1)
                     .foregroundColor(.white.opacity(0.8))
             }.frame(height: 16)
         }
-        .background(Color.boothCream)
+        .background(strip.theme.background)
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .shadow(color: .boothInk.opacity(0.18), radius: 10, x: 0, y: 5)
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.boothBrown.opacity(0.1), lineWidth: 1))
+        .overlay(alignment: .topTrailing) {
+            if strip.isFavorite {
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 12))
+                    .foregroundColor(.white)
+                    .padding(5)
+                    .background(Color.boothRed)
+                    .clipShape(Circle())
+                    .padding(6)
+            }
+        }
         .onAppear { images = strip.imageFilenames.compactMap { ImageStore.shared.load($0) } }
     }
 }
@@ -1469,6 +2141,261 @@ struct MiniStripCard: View {
                 firstImage = ImageStore.shared.load(name)
             }
         }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────
+// MARK: - Sticker Editor
+// ─────────────────────────────────────────────────────────────────
+struct StickerEditorSheet: View {
+    @Binding var strip: PhotoStrip
+    let images: [UIImage]
+    @Environment(\.dismiss) private var dismiss
+    @State private var backdrop: UIImage?
+    @State private var stickers: [Sticker]
+
+    private let props = ["🎩","👓","🕶️","👑","🥸","💋","⭐️","🌟","❤️","🎀","🔥","✨","🎉","😎","🦄","🌈"]
+
+    init(strip: Binding<PhotoStrip>, images: [UIImage]) {
+        _strip = strip
+        self.images = images
+        _stickers = State(initialValue: strip.wrappedValue.stickerList)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Color.boothInk.ignoresSafeArea()
+                VStack(spacing: 0) {
+                    GeometryReader { outer in
+                        canvas(in: outer.size)
+                    }
+                    propPalette
+                }
+            }
+            .navigationTitle("Add Props")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Done") {
+                        strip.stickerList = stickers
+                        dismiss()
+                    }
+                    .foregroundColor(.boothGold).fontWeight(.semibold)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Clear") {
+                        stickers.removeAll()
+                        Haptics.shared.impact(.rigid)
+                    }
+                    .foregroundColor(.boothGold.opacity(stickers.isEmpty ? 0.3 : 1))
+                    .disabled(stickers.isEmpty)
+                }
+            }
+        }
+        .onAppear(perform: renderBackdrop)
+    }
+
+    private func canvas(in available: CGSize) -> some View {
+        let aspect = backdrop.map { $0.size.width / max($0.size.height, 1) } ?? 0.5
+        let w = min(available.width - 32, max(available.height - 32, 1) * aspect)
+        let h = w / aspect
+        return ZStack {
+            if let backdrop {
+                Image(uiImage: backdrop)
+                    .resizable()
+                    .frame(width: w, height: h)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+            }
+            ForEach($stickers) { $sticker in
+                EditableSticker(sticker: $sticker, canvas: CGSize(width: w, height: h))
+            }
+        }
+        .frame(width: w, height: h)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var propPalette: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 14) {
+                ForEach(props, id: \.self) { p in
+                    Button {
+                        Haptics.shared.selection()
+                        stickers.append(Sticker(symbol: p))
+                    } label: {
+                        Text(p)
+                            .font(.system(size: 34))
+                            .frame(width: 52, height: 52)
+                            .background(Color.white.opacity(0.08))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+        }
+        .background(Color.boothInk)
+    }
+
+    private func renderBackdrop() {
+        var bare = strip
+        bare.stickers = nil
+        backdrop = StripRenderer(images: images, strip: bare).render()
+    }
+}
+
+struct EditableSticker: View {
+    @Binding var sticker: Sticker
+    let canvas: CGSize
+    @GestureState private var dragOffset: CGSize = .zero
+    @GestureState private var pinch: CGFloat = 1
+    @GestureState private var twist: Angle = .zero
+
+    var body: some View {
+        Text(sticker.symbol)
+            .font(.system(size: CGFloat(sticker.scale) * canvas.width))
+            .scaleEffect(pinch)
+            .rotationEffect(.radians(sticker.rotation + twist.radians))
+            .position(x: CGFloat(sticker.x) * canvas.width + dragOffset.width,
+                      y: CGFloat(sticker.y) * canvas.height + dragOffset.height)
+            .gesture(
+                DragGesture()
+                    .updating($dragOffset) { value, state, _ in state = value.translation }
+                    .onEnded { value in
+                        sticker.x += Double(value.translation.width / canvas.width)
+                        sticker.y += Double(value.translation.height / canvas.height)
+                    }
+            )
+            .simultaneousGesture(
+                MagnifyGesture()
+                    .updating($pinch) { value, state, _ in state = value.magnification }
+                    .onEnded { value in sticker.scale *= Double(value.magnification) }
+            )
+            .simultaneousGesture(
+                RotateGesture()
+                    .updating($twist) { value, state, _ in state = value.rotation }
+                    .onEnded { value in sticker.rotation += value.rotation.radians }
+            )
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────
+// MARK: - Settings Sheet
+// ─────────────────────────────────────────────────────────────────
+struct BoothSettingsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(BoothDefaults.countdown) private var countdown = BoothDefaults.defaultCountdown
+    @AppStorage(BoothDefaults.shotGap)   private var shotGap   = BoothDefaults.defaultShotGap
+    @AppStorage(BoothDefaults.flashMode) private var flash     = BoothFlashMode.off
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                Color.boothCream.ignoresSafeArea()
+                ScrollView {
+                    VStack(spacing: 20) {
+                        countdownCard
+                        pacingCard
+                        flashCard
+                    }
+                    .padding(20)
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Done") { dismiss() }
+                        .foregroundColor(.boothRed)
+                        .fontWeight(.semibold)
+                }
+            }
+        }
+    }
+
+    private var countdownCard: some View {
+        settingCard(title: "COUNTDOWN", icon: "timer") {
+            Picker("Countdown", selection: $countdown) {
+                Text("3s").tag(3)
+                Text("5s").tag(5)
+                Text("10s").tag(10)
+            }
+            .pickerStyle(.segmented)
+        }
+    }
+
+    private var pacingCard: some View {
+        settingCard(title: "PACING", icon: "metronome") {
+            VStack(alignment: .leading, spacing: 8) {
+                Slider(value: $shotGap, in: 0.3...2.5, step: 0.1)
+                    .tint(.boothRed)
+                Text(String(format: "%.1fs between shots", shotGap))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(.boothBrown.opacity(0.6))
+            }
+        }
+    }
+
+    private var flashCard: some View {
+        settingCard(title: "FLASH", icon: "bolt.fill") {
+            Picker("Flash", selection: $flash) {
+                ForEach(BoothFlashMode.allCases) { mode in
+                    Text(mode.rawValue).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+        }
+    }
+
+    private func settingCard<Content: View>(
+        title: String,
+        icon: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(.boothRed)
+                Text(title)
+                    .font(.system(size: 11, weight: .bold))
+                    .tracking(2.5)
+                    .foregroundColor(.boothBrown.opacity(0.6))
+            }
+            content()
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.boothPaper)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.boothBrown.opacity(0.12), lineWidth: 1)
+        )
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────
+// MARK: - Focus Reticle
+// ─────────────────────────────────────────────────────────────────
+struct FocusReticle: View {
+    @State private var scale: CGFloat = 1.4
+    @State private var opacity: Double = 0
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 6)
+            .stroke(Color.boothGold, lineWidth: 1.5)
+            .frame(width: 72, height: 72)
+            .scaleEffect(scale)
+            .opacity(opacity)
+            .onAppear {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                    scale = 1.0; opacity = 1
+                }
+                withAnimation(.easeOut(duration: 0.4).delay(0.65)) {
+                    opacity = 0
+                }
+            }
     }
 }
 
