@@ -459,7 +459,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RevenueCatInfo.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Photo Booth";
+				INFOPLIST_KEY_CFBundleDisplayName = "Photo Booth – Vintage camera";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Photo Booth uses the camera to capture your booth photos.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Photo Booth adds photos, GIFs, or videos to your photo library when you choose Save.";
@@ -475,7 +475,7 @@
 				);
 				MARKETING_VERSION = 1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = "kekeli.Photo-booth";
-				PRODUCT_NAME = "Photo Booth";
+				PRODUCT_NAME = "Vintage Booth";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -499,7 +499,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RevenueCatInfo.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Photo Booth";
+				INFOPLIST_KEY_CFBundleDisplayName = "Photo Booth – Vintage camera";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Photo Booth uses the camera to capture your booth photos.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Photo Booth adds photos, GIFs, or videos to your photo library when you choose Save.";
@@ -515,7 +515,7 @@
 				);
 				MARKETING_VERSION = 1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = "kekeli.Photo-booth";
-				PRODUCT_NAME = "Photo Booth";
+				PRODUCT_NAME = "Vintage Booth";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;

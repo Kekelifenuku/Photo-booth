@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "52A801E52F6A200A00EBC9D0"
-               BuildableName = "Photo Booth.app"
+               BuildableName = "Vintage Booth.app"
                BlueprintName = "Photo booth"
                ReferencedContainer = "container:Photo booth.xcodeproj">
             </BuildableReference>
@@ -59,7 +59,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "52A801E52F6A200A00EBC9D0"
-            BuildableName = "Photo Booth.app"
+            BuildableName = "Vintage Booth.app"
             BlueprintName = "Photo booth"
             ReferencedContainer = "container:Photo booth.xcodeproj">
          </BuildableReference>
@@ -102,7 +102,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "52A801E52F6A200A00EBC9D0"
-            BuildableName = "Photo Booth.app"
+            BuildableName = "Vintage Booth.app"
             BlueprintName = "Photo booth"
             ReferencedContainer = "container:Photo booth.xcodeproj">
          </BuildableReference>
@@ -119,7 +119,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "52A801E52F6A200A00EBC9D0"
-            BuildableName = "Photo Booth.app"
+            BuildableName = "Vintage Booth.app"
             BlueprintName = "Photo booth"
             ReferencedContainer = "container:Photo booth.xcodeproj">
          </BuildableReference>
