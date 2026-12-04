@@ -6,8 +6,41 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		4E7036A6D5CF7420944254F7 /* ReviewRequestManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA84C0CB27802C6DFFE9EA52 /* ReviewRequestManagerTests.swift */; };
+		BA22D79284794E6A695C7B54 /* PhotoBoothNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 498394CC7EA59978C6E9B13F /* PhotoBoothNavigationTests.swift */; };
+		D4C8E3A190F1426E8A8D2170 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = D4C8E3A190F1426E8A8D2173 /* RevenueCat */; };
+		D4C8E3A190F1426E8A8D2171 /* RevenueCatUI in Frameworks */ = {isa = PBXBuildFile; productRef = D4C8E3A190F1426E8A8D2174 /* RevenueCatUI */; };
+		DA523C335C9BFE55C8289291 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0757E50089DBA851C0D2BFFC /* Foundation.framework */; };
+		FEA9F782356F757A2D54B04C /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0757E50089DBA851C0D2BFFC /* Foundation.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C108198A01722BDD8B9AB5AD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 52A801DE2F6A200A00EBC9D0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 52A801E52F6A200A00EBC9D0;
+			remoteInfo = "Photo booth";
+		};
+		E87D53430124FB0D23133EE4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 52A801DE2F6A200A00EBC9D0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 52A801E52F6A200A00EBC9D0;
+			remoteInfo = "Photo booth";
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
-		52A801E62F6A200A00EBC9D0 /* Polaroid Camera Booth – Retro Film.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Polaroid Camera Booth – Retro Film.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		0757E50089DBA851C0D2BFFC /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		498394CC7EA59978C6E9B13F /* PhotoBoothNavigationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoBoothNavigationTests.swift; sourceTree = "<group>"; };
+		52A801E62F6A200A00EBC9D0 /* Photo Booth.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Photo Booth.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		868F8A7C188166E6692CCD09 /* Photo booth UI Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Photo booth UI Tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		BA759E889C6DDCAFD5C4C4EC /* Photo booth Unit Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Photo booth Unit Tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		BA84C0CB27802C6DFFE9EA52 /* ReviewRequestManagerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReviewRequestManagerTests.swift; sourceTree = "<group>"; };
+		D4C8E3A190F1426E8A8D2172 /* RevenueCat.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = RevenueCat.xcconfig; sourceTree = "<group>"; };
+		E14C0B1A30A9C1014F10B701 /* RevenueCatInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = RevenueCatInfo.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -23,31 +56,106 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D4C8E3A190F1426E8A8D2170 /* RevenueCat in Frameworks */,
+				D4C8E3A190F1426E8A8D2171 /* RevenueCatUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		68650D837B68DACE59A5FBDD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FEA9F782356F757A2D54B04C /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0570310306CEEE753B7B267 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DA523C335C9BFE55C8289291 /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		027620E28495A32244120F74 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				0757E50089DBA851C0D2BFFC /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		0B4ACA0FB376E53C1913BC58 /* Photo booth UI Tests */ = {
+			isa = PBXGroup;
+			children = (
+				498394CC7EA59978C6E9B13F /* PhotoBoothNavigationTests.swift */,
+			);
+			path = "Photo booth UI Tests";
+			sourceTree = "<group>";
+		};
 		52A801DD2F6A200A00EBC9D0 = {
 			isa = PBXGroup;
 			children = (
 				52A801E82F6A200A00EBC9D0 /* Photo booth */,
+				D4C8E3A190F1426E8A8D2172 /* RevenueCat.xcconfig */,
+				E14C0B1A30A9C1014F10B701 /* RevenueCatInfo.plist */,
 				52A801E72F6A200A00EBC9D0 /* Products */,
+				C56685D3AEE0C3E97A710DDE /* Frameworks */,
+				0B4ACA0FB376E53C1913BC58 /* Photo booth UI Tests */,
+				89F20682A6C961C476D110AF /* Photo booth Unit Tests */,
 			);
 			sourceTree = "<group>";
 		};
 		52A801E72F6A200A00EBC9D0 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				52A801E62F6A200A00EBC9D0 /* Polaroid Camera Booth – Retro Film.app */,
+				52A801E62F6A200A00EBC9D0 /* Photo Booth.app */,
+				868F8A7C188166E6692CCD09 /* Photo booth UI Tests.xctest */,
+				BA759E889C6DDCAFD5C4C4EC /* Photo booth Unit Tests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		89F20682A6C961C476D110AF /* Photo booth Unit Tests */ = {
+			isa = PBXGroup;
+			children = (
+				BA84C0CB27802C6DFFE9EA52 /* ReviewRequestManagerTests.swift */,
+			);
+			path = "Photo booth Unit Tests";
+			sourceTree = "<group>";
+		};
+		C56685D3AEE0C3E97A710DDE /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				027620E28495A32244120F74 /* iOS */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		440949B2FED6D7B407F91AFF /* Photo booth UI Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D2732592D5287D317E08275E /* Build configuration list for PBXNativeTarget "Photo booth UI Tests" */;
+			buildPhases = (
+				0D6EA620881AC47C69034FCC /* Sources */,
+				68650D837B68DACE59A5FBDD /* Frameworks */,
+				0ED28B994A07FD330A7CE80D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7C5DE512173AA7F386E20A26 /* PBXTargetDependency */,
+			);
+			name = "Photo booth UI Tests";
+			productName = "Photo booth UI Tests";
+			productReference = 868F8A7C188166E6692CCD09 /* Photo booth UI Tests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		52A801E52F6A200A00EBC9D0 /* Photo booth */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 52A801F12F6A200C00EBC9D0 /* Build configuration list for PBXNativeTarget "Photo booth" */;
@@ -65,10 +173,30 @@
 			);
 			name = "Photo booth";
 			packageProductDependencies = (
+				D4C8E3A190F1426E8A8D2173 /* RevenueCat */,
+				D4C8E3A190F1426E8A8D2174 /* RevenueCatUI */,
 			);
 			productName = "Photo booth";
-			productReference = 52A801E62F6A200A00EBC9D0 /* Polaroid Camera Booth – Retro Film.app */;
+			productReference = 52A801E62F6A200A00EBC9D0 /* Photo Booth.app */;
 			productType = "com.apple.product-type.application";
+		};
+		CCE06F39AF72CECCB33037D7 /* Photo booth Unit Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 118BA685B5720681C30B335F /* Build configuration list for PBXNativeTarget "Photo booth Unit Tests" */;
+			buildPhases = (
+				89518132E4651C580871BBD7 /* Sources */,
+				A0570310306CEEE753B7B267 /* Frameworks */,
+				49AA4E161239B78D7479B6B3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D7F3F7ABE2DC2B088A246B09 /* PBXTargetDependency */,
+			);
+			name = "Photo booth Unit Tests";
+			productName = "Photo booth Unit Tests";
+			productReference = BA759E889C6DDCAFD5C4C4EC /* Photo booth Unit Tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -82,6 +210,11 @@
 				TargetAttributes = {
 					52A801E52F6A200A00EBC9D0 = {
 						CreatedOnToolsVersion = 26.3;
+						SystemCapabilities = {
+							com.apple.iCloud = {
+								enabled = 1;
+							};
+						};
 					};
 				};
 			};
@@ -94,17 +227,36 @@
 			);
 			mainGroup = 52A801DD2F6A200A00EBC9D0;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				D4C8E3A190F1426E8A8D2175 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 52A801E72F6A200A00EBC9D0 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				52A801E52F6A200A00EBC9D0 /* Photo booth */,
+				440949B2FED6D7B407F91AFF /* Photo booth UI Tests */,
+				CCE06F39AF72CECCB33037D7 /* Photo booth Unit Tests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0ED28B994A07FD330A7CE80D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		49AA4E161239B78D7479B6B3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		52A801E42F6A200A00EBC9D0 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -115,6 +267,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		0D6EA620881AC47C69034FCC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BA22D79284794E6A695C7B54 /* PhotoBoothNavigationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		52A801E22F6A200A00EBC9D0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -122,9 +282,49 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		89518132E4651C580871BBD7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4E7036A6D5CF7420944254F7 /* ReviewRequestManagerTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		7C5DE512173AA7F386E20A26 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = "Photo booth";
+			target = 52A801E52F6A200A00EBC9D0 /* Photo booth */;
+			targetProxy = E87D53430124FB0D23133EE4 /* PBXContainerItemProxy */;
+		};
+		D7F3F7ABE2DC2B088A246B09 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = "Photo booth";
+			target = 52A801E52F6A200A00EBC9D0 /* Photo booth */;
+			targetProxy = C108198A01722BDD8B9AB5AD /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		176EC4FBBAC746FEDD6F5E2B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				PRODUCT_BUNDLE_IDENTIFIER = "kekeli.Photo-booth.UnitTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Photo Booth.app/Photo Booth";
+				TEST_TARGET_NAME = "Photo booth";
+			};
+			name = Debug;
+		};
 		52A801EF2F6A200C00EBC9D0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -178,11 +378,11 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				ONLY_ACTIVE_ARCH = NO;
+				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -236,7 +436,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -248,6 +448,7 @@
 		};
 		52A801F22F6A200C00EBC9D0 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D4C8E3A190F1426E8A8D2172 /* RevenueCat.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -257,11 +458,11 @@
 				DEVELOPMENT_TEAM = X9Q6FCF3HK;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Polaroid Camera Booth – Retro Film";
+				INFOPLIST_FILE = RevenueCatInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Photo Booth";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses your camera to take photo booth pictures.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "This app needs access to save your photo booth pictures and collages to your photo library.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library to select and manage your photos.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Photo Booth uses the camera to capture your booth photos.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Photo Booth adds photos, GIFs, or videos to your photo library when you choose Save.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -272,9 +473,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = "kekeli.Photo-booth";
-				PRODUCT_NAME = "Polaroid Camera Booth – Retro Film";
+				PRODUCT_NAME = "Photo Booth";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -287,6 +488,7 @@
 		};
 		52A801F32F6A200C00EBC9D0 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D4C8E3A190F1426E8A8D2172 /* RevenueCat.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -296,11 +498,11 @@
 				DEVELOPMENT_TEAM = X9Q6FCF3HK;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Polaroid Camera Booth – Retro Film";
+				INFOPLIST_FILE = RevenueCatInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Photo Booth";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses your camera to take photo booth pictures.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "This app needs access to save your photo booth pictures and collages to your photo library.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app needs access to your photo library to select and manage your photos.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Photo Booth uses the camera to capture your booth photos.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Photo Booth adds photos, GIFs, or videos to your photo library when you choose Save.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -311,9 +513,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = "kekeli.Photo-booth";
-				PRODUCT_NAME = "Polaroid Camera Booth – Retro Film";
+				PRODUCT_NAME = "Photo Booth";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -324,9 +526,69 @@
 			};
 			name = Release;
 		};
+		75494F5C7635F6684D07C1CD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				PRODUCT_BUNDLE_IDENTIFIER = "kekeli.Photo-booth.UnitTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Photo Booth.app/Photo Booth";
+				TEST_TARGET_NAME = "Photo booth";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C1B06FDF092C892270320775 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				ENABLE_TESTING_SEARCH_PATHS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				PRODUCT_BUNDLE_IDENTIFIER = "kekeli.Photo-booth.uitests";
+				PRODUCT_NAME = "Photo booth UI Tests";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = "Photo booth";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E0A32D3D6D1C37D0048BFB27 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				ENABLE_TESTING_SEARCH_PATHS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				PRODUCT_BUNDLE_IDENTIFIER = "kekeli.Photo-booth.uitests";
+				PRODUCT_NAME = "Photo booth UI Tests";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = "Photo booth";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		118BA685B5720681C30B335F /* Build configuration list for PBXNativeTarget "Photo booth Unit Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				75494F5C7635F6684D07C1CD /* Release */,
+				176EC4FBBAC746FEDD6F5E2B /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		52A801E12F6A200A00EBC9D0 /* Build configuration list for PBXProject "Photo booth" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -345,7 +607,40 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		D2732592D5287D317E08275E /* Build configuration list for PBXNativeTarget "Photo booth UI Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C1B06FDF092C892270320775 /* Release */,
+				E0A32D3D6D1C37D0048BFB27 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		D4C8E3A190F1426E8A8D2175 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RevenueCat/purchases-ios-spm.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.105.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D4C8E3A190F1426E8A8D2173 /* RevenueCat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D4C8E3A190F1426E8A8D2175 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
+			productName = RevenueCat;
+		};
+		D4C8E3A190F1426E8A8D2174 /* RevenueCatUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D4C8E3A190F1426E8A8D2175 /* XCRemoteSwiftPackageReference "purchases-ios-spm" */;
+			productName = RevenueCatUI;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 52A801DE2F6A200A00EBC9D0 /* Project object */;
 }
