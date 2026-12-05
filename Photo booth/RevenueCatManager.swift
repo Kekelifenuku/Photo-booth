@@ -2,6 +2,11 @@ import Combine
 import Foundation
 import RevenueCat
 
+enum PremiumAccessPresentation {
+    case app
+    case settings
+}
+
 @MainActor
 final class RevenueCatManager: ObservableObject {
     private static let freeExportUsedKey = "booth_free_export_used"
@@ -9,7 +14,9 @@ final class RevenueCatManager: ObservableObject {
     @Published private(set) var hasPremium = false
     @Published private(set) var hasCheckedEntitlements = false
     @Published var isShowingPaywall = false
+    @Published var isShowingSettingsPaywall = false
     @Published var isShowingConfigurationAlert = false
+    @Published var isShowingSettingsConfigurationAlert = false
 
     let isConfigured: Bool
 
@@ -46,19 +53,22 @@ final class RevenueCatManager: ObservableObject {
         }
     }
 
-    func requestPremiumAccess(onUnlock: @escaping @MainActor @Sendable () -> Void = {}) {
+    func requestPremiumAccess(
+        presentation: PremiumAccessPresentation = .app,
+        onUnlock: @escaping @MainActor @Sendable () -> Void = {}
+    ) {
         if hasPremium {
             onUnlock()
             return
         }
         guard isConfigured else {
-            isShowingConfigurationAlert = true
+            showConfigurationAlert(from: presentation)
             return
         }
 
         pendingAccessAction = onUnlock
         guard !hasCheckedEntitlements else {
-            isShowingPaywall = true
+            showPaywall(from: presentation)
             return
         }
 
@@ -73,7 +83,7 @@ final class RevenueCatManager: ObservableObject {
             if hasPremium {
                 runPendingAccessAction()
             } else {
-                isShowingPaywall = true
+                showPaywall(from: presentation)
             }
         }
     }
@@ -129,9 +139,9 @@ final class RevenueCatManager: ObservableObject {
         apply(customerInfo)
     }
 
-    func restorePurchases() async -> Bool {
+    func restorePurchases(presentation: PremiumAccessPresentation = .app) async -> Bool {
         guard isConfigured else {
-            isShowingConfigurationAlert = true
+            showConfigurationAlert(from: presentation)
             return false
         }
         do {
@@ -145,6 +155,24 @@ final class RevenueCatManager: ObservableObject {
 
     func cancelPendingAccessAction() {
         pendingAccessAction = nil
+    }
+
+    private func showPaywall(from presentation: PremiumAccessPresentation) {
+        switch presentation {
+        case .app:
+            isShowingPaywall = true
+        case .settings:
+            isShowingSettingsPaywall = true
+        }
+    }
+
+    private func showConfigurationAlert(from presentation: PremiumAccessPresentation) {
+        switch presentation {
+        case .app:
+            isShowingConfigurationAlert = true
+        case .settings:
+            isShowingSettingsConfigurationAlert = true
+        }
     }
 
     private func apply(_ customerInfo: CustomerInfo) {

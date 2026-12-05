@@ -5466,6 +5466,16 @@ struct BoothSettingsSheet: View {
             .sheet(isPresented: $showPrivacyPolicy) {
                 BoothPrivacyPolicyView()
             }
+            .sheet(isPresented: $revenueCat.isShowingSettingsPaywall, onDismiss: {
+                revenueCat.cancelPendingAccessAction()
+            }) {
+                RevenueCatPaywallSheet()
+            }
+            .alert("Purchases unavailable", isPresented: $revenueCat.isShowingSettingsConfigurationAlert) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text("Add the RevenueCat public iOS key to RevenueCat.local.xcconfig, then rebuild the app.")
+            }
             .onChange(of: cloudSyncEnabled) { _, enabled in
                 CloudSync.shared.setEnabled(enabled)
             }
@@ -5483,7 +5493,7 @@ struct BoothSettingsSheet: View {
             VStack(alignment: .leading, spacing: 12) {
                 if !revenueCat.hasPremium {
                     Button {
-                        revenueCat.requestPremiumAccess()
+                        revenueCat.requestPremiumAccess(presentation: .settings)
                     } label: {
                         Text("Explore Photo Booth Pro")
                             .font(.subheadline.weight(.semibold))
@@ -5497,7 +5507,7 @@ struct BoothSettingsSheet: View {
                 Button {
                     Task {
                         isRestoringPurchases = true
-                        let restored = await revenueCat.restorePurchases()
+                        let restored = await revenueCat.restorePurchases(presentation: .settings)
                         isRestoringPurchases = false
                         restoreMessage = restored
                             ? "Your Photo Booth Pro access is restored."

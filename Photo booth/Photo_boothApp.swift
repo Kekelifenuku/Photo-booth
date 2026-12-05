@@ -55,13 +55,7 @@ struct PhotoBoothApp: App {
             .sheet(isPresented: $revenueCat.isShowingPaywall, onDismiss: {
                 revenueCat.cancelPendingAccessAction()
             }) {
-                PaywallView(displayCloseButton: true)
-                    .onPurchaseCompleted { customerInfo in
-                        revenueCat.receive(customerInfo: customerInfo)
-                    }
-                    .onRestoreCompleted { customerInfo in
-                        revenueCat.receive(customerInfo: customerInfo)
-                    }
+                RevenueCatPaywallSheet()
             }
             .alert("Purchases unavailable", isPresented: $revenueCat.isShowingConfigurationAlert) {
                 Button("OK", role: .cancel) { }
@@ -71,6 +65,20 @@ struct PhotoBoothApp: App {
         }
     }
 
+}
+
+struct RevenueCatPaywallSheet: View {
+    @EnvironmentObject private var revenueCat: RevenueCatManager
+
+    var body: some View {
+        PaywallView(displayCloseButton: true)
+            .onPurchaseCompleted { customerInfo in
+                revenueCat.receive(customerInfo: customerInfo)
+            }
+            .onRestoreCompleted { customerInfo in
+                revenueCat.receive(customerInfo: customerInfo)
+            }
+    }
 }
 
 private struct BoothSplashView: View {
